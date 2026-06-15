@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Base Converter • BITS</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --bg: #0f172a;
+            --card: #1e2937;
+            --accent: #3b82f6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+            background: var(--bg);
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .logo-circle {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 24px;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+        }
+        
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 32px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .converter-card {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 40px;
+            border: 1px solid #334155;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        }
+
+        .section {
+            margin-bottom: 28px;
+        }
+
+        .section-title {
+            font-size: 15px;
+            color: #94a3b8;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .input-wrapper {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: #e2e8f0;
+            font-size: 18px;
+            font-family: 'Space Grotesk', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: #3b82f6;
+        }
+
+        .result-box {
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 12px;
+            position: relative;
+        }
+
+        .result-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #3b82f6;
+            word-break: break-all;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: #334155;
+            color: #e2e8f0;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #475569;
+        }
+
+        .error {
+            color: #f87171;
+            font-size: 14px;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        /* Step-by-step */
+        .steps-section {
+            margin-top: 32px;
+            background: #0f172a;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #334155;
+        }
+
+        .steps-header {
+            font-size: 16px;
+            color: #94a3b8;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .step {
+            background: #1e2937;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 10px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .step:last-child {
+            margin-bottom: 0;
+        }
+
+        .step-number {
+            display: inline-block;
+            background: #3b82f6;
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 22px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-right: 10px;
+        }
+
+        .no-steps {
+            color: #64748b;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 24px;
+            color: #64748b;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-circle">🔢</div>
+            </div>
+            <h1>Number Base Converter</h1>
+            <p class="subtitle">BITS Code • 10 Points</p>
+        </header>
+
+        <div class="converter-card">
+            
+            <!-- From Section -->
+            <div class="section">
+                <div class="section-title">From</div>
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <label>Number</label>
+                        <input type="text" id="input-number" placeholder="Enter number (e.g. 255 or FF)" autocomplete="off">
+                    </div>
+                    <div class="input-wrapper" style="max-width: 160px;">
+                        <label>Base</label>
+                        <select id="from-base">
+                            <option value="2">Binary (2)</option>
+                            <option value="8">Octal (8)</option>
+                            <option value="10" selected>Decimal (10)</option>
+                            <option value="16">Hexadecimal (16)</option>
+                            <option value="custom">Custom Base...</option>
+                        </select>
+                        <input type="number" id="from-custom-base" placeholder="Base (2-36)" min="2" max="36" style="display: none; margin-top: 8px;">
+                    </div>
+                </div>
+                <div class="error" id="input-error"></div>
+            </div>
+
+            <!-- To Section -->
+            <div class="section">
+                <div class="section-title">To</div>
+                <div class="input-group">
+                    <div class="input-wrapper" style="max-width: 160px;">
+                        <label>Base</label>
+                        <select id="to-base">
+                            <option value="2">Binary (2)</option>
+                            <option value="8">Octal (8)</option>
+                            <option value="10" selected>Decimal (10)</option>
+                            <option value="16">Hexadecimal (16)</option>
+                            <option value="custom">Custom Base...</option>
+                        </select>
+                        <input type="number" id="to-custom-base" placeholder="Base (2-36)" min="2" max="36" style="display: none; margin-top: 8px;">
+                    </div>
+                </div>
+                
+                <div class="result-box">
+                    <div class="result-value" id="result-value">—</div>
+                    <button class="copy-btn" id="copy-btn">Copy</button>
+                </div>
+            </div>
+
+            <!-- Step-by-step Conversion -->
+            <div class="steps-section">
+                <div class="steps-header">Step-by-Step Conversion</div>
+                <div id="steps-container">
+                    <div class="no-steps" id="no-steps">Enter a number to see the conversion steps.</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer-note">
+            Supports bases from 2 to 36 • Real-time conversion • Input validation included
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const inputNumber = document.getElementById('input-number');
+        const fromBase = document.getElementById('from-base');
+        const toBase = document.getElementById('to-base');
+        const fromCustom = document.getElementById('from-custom-base');
+        const toCustom = document.getElementById('to-custom-base');
+        const resultValue = document.getElementById('result-value');
+        const inputError = document.getElementById('input-error');
+        const stepsContainer = document.getElementById('steps-container');
+        const noSteps = document.getElementById('no-steps');
+        const copyBtn = document.getElementById('copy-btn');
+
+        // Show/hide custom base inputs
+        function toggleCustomBase(select, customInput) {
+            if (select.value === 'custom') {
+                customInput.style.display = 'block';
+                customInput.focus();
+            } else {
+                customInput.style.display = 'none';
+            }
+        }
+
+        fromBase.addEventListener('change', () => toggleCustomBase(fromBase, fromCustom));
+        toBase.addEventListener('change', () => toggleCustomBase(toBase, toCustom));
+
+        // Get current base value
+        function getBase(select, customInput) {
+            if (select.value === 'custom') {
+                const val = parseInt(customInput.value);
+                return (val >= 2 && val <= 36) ? val : 10;
+            }
+            return parseInt(select.value);
+        }
+
+        // Validate if number is valid in given base
+        function isValidInBase(number, base) {
+            if (!number) return false;
+            const validChars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'.slice(0, base);
+            const upperNum = number.toUpperCase();
+            for (let char of upperNum) {
+                if (!validChars.includes(char)) return false;
+            }
+            return true;
+        }
+
+        // Convert from any base to decimal
+        function toDecimal(number, base) {
+            return parseInt(number, base);
+        }
+
+        // Convert decimal to any base
+        function fromDecimal(decimal, base) {
+            if (decimal === 0) return '0';
+            let result = '';
+            while (decimal > 0) {
+                let remainder = decimal % base;
+                result = (remainder < 10 ? remainder : String.fromCharCode(55 + remainder)) + result;
+                decimal = Math.floor(decimal / base);
+            }
+            return result;
+        }
+
+        // Generate step-by-step explanation
+        function generateSteps(inputNum, fromBaseVal, toBaseVal, decimalValue, result) {
+            stepsContainer.innerHTML = '';
+            noSteps.style.display = 'none';
+
+            const steps = [];
+
+            // Step 1: Convert input to decimal (if not already decimal)
+            if (fromBaseVal !== 10) {
+                let stepText = `Convert <strong>${inputNum}</strong> (base ${fromBaseVal}) to decimal:`;
+                
+                let explanation = '';
+                const digits = inputNum.toUpperCase().split('').reverse();
+                let calc = 0;
+                
+                digits.forEach((digit, index) => {
+                    const digitValue = parseInt(digit, fromBaseVal);
+                    const power = Math.pow(fromBaseVal, index);
+                    calc += digitValue * power;
+                    explanation += `${digitValue} × ${fromBaseVal}<sup>${index}</sup> = ${digitValue * power}<br>`;
+                });
+                
+                steps.push(`
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        ${stepText}<br><br>
+                        ${explanation}
+                        <strong>Result:</strong> ${decimalValue} (decimal)
+                    </div>
+                `);
+            }
+
+            // Step 2: Convert decimal to target base (if not decimal)
+            if (toBaseVal !== 10) {
+                let stepText = `Convert <strong>${decimalValue}</strong> (decimal) to base ${toBaseVal}:`;
+                let explanation = '';
+                let temp = decimalValue;
+                let stepNum = fromBaseVal === 10 ? 1 : 2;
+
+                while (temp > 0) {
+                    const remainder = temp % toBaseVal;
+                    const quotient = Math.floor(temp / toBaseVal);
+                    const remChar = remainder < 10 ? remainder : String.fromCharCode(55 + remainder);
+                    
+                    explanation += `${temp} ÷ ${toBaseVal} = ${quotient} remainder <strong>${remChar}</strong><br>`;
+                    temp = quotient;
+                }
+
+                steps.push(`
+                    <div class="step">
+                        <span class="step-number">${fromBaseVal === 10 ? 1 : 2}</span>
+                        ${stepText}<br><br>
+                        ${explanation}
+                        <strong>Read remainders from bottom to top:</strong> <span style="color:#3b82f6">${result}</span>
+                    </div>
+                `);
+            }
+
+            // If both bases are decimal, show simple message
+            if (fromBaseVal === 10 && toBaseVal === 10) {
+                steps.push(`
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        Both bases are decimal. No conversion needed.<br>
+                        <strong>Result:</strong> ${inputNum}
+                    </div>
+                `);
+            }
+
+            if (steps.length === 0) {
+                stepsContainer.innerHTML = `<div class="no-steps">Conversion completed.</div>`;
+            } else {
+                stepsContainer.innerHTML = steps.join('');
+            }
+        }
+
+        // Main conversion function
+        function convert() {
+            const input = inputNumber.value.trim().toUpperCase();
+            const from = getBase(fromBase, fromCustom);
+            const to = getBase(toBase, toCustom);
+
+            inputError.classList.remove('show');
+            inputError.textContent = '';
+
+            if (!input) {
+                resultValue.textContent = '—';
+                stepsContainer.innerHTML = '';
+                noSteps.style.display = 'block';
+                return;
+            }
+
+            // Validate input for selected base
+            if (!isValidInBase(input, from)) {
+                inputError.textContent = `Invalid characters for base ${from}.`;
+                inputError.classList.add('show');
+                resultValue.textContent = '—';
+                stepsContainer.innerHTML = '';
+                noSteps.style.display = 'block';
+                return;
+            }
+
+            try {
+                // Convert to decimal first
+                const decimal = toDecimal(input, from);
+                
+                if (isNaN(decimal)) {
+                    throw new Error('Invalid number');
+                }
+
+                // Convert to target base
+                const result = fromDecimal(decimal, to);
+                
+                // Display result
+                resultValue.textContent = result;
+
+                // Generate steps
+                generateSteps(input, from, to, decimal, result);
+
+            } catch (error) {
+                inputError.textContent = 'Invalid number for the selected base.';
+                inputError.classList.add('show');
+                resultValue.textContent = '—';
+                stepsContainer.innerHTML = '';
+                noSteps.style.display = 'block';
+            }
+        }
+
+        // Copy result to clipboard
+        copyBtn.addEventListener('click', () => {
+            const text = resultValue.textContent;
+            if (text && text !== '—') {
+                navigator.clipboard.writeText(text).then(() => {
+                    const originalText = copyBtn.textContent;
+                    copyBtn.textContent = 'Copied!';
+                    setTimeout(() => {
+                        copyBtn.textContent = originalText;
+                    }, 1500);
+                });
+            }
+        });
+
+        // Live conversion on input
+        inputNumber.addEventListener('input', convert);
+        fromBase.addEventListener('change', convert);
+        toBase.addEventListener('change', convert);
+        fromCustom.addEventListener('input', convert);
+        toCustom.addEventListener('input', convert);
+
+        // Initialize
+        function init() {
+            // Set initial placeholders
+            inputNumber.placeholder = "Enter a number (e.g. 255, FF, 1010)";
+            
+            // Initial conversion
+            setTimeout(() => {
+                inputNumber.value = "255";
+                convert();
+            }, 100);
+
+            console.log('%c[Number Base Converter] Initialized successfully', 'color:#64748b');
+        }
+
+        init();
+    </script>
+</body>
+</html>
